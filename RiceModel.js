@@ -370,7 +370,7 @@ function findEntry(config, id) {
   var source = config && typeof config === "object" ? config : {}
   var bar = source.bar || source
   var layout = bar.layout && typeof bar.layout === "object" ? bar.layout : {}
-  var sections = ["left", "center", "right"]
+  var sections = ["left", "center", "right", "centerBegin", "centerEnd"]
   for (var s = 0; s < sections.length; s++) {
     var entries = layout[sections[s]]
     if (!Array.isArray(entries)) continue
@@ -433,8 +433,12 @@ function islandRects(items, padding, controllerId) {
   var result = []
   for (var i = 0; i < sections.length; i++) {
     var section = sections[i]
-    var members = visible.filter(function(item) { return String(item.section) === section })
-      .map(function(item) { return islandMember(item, section) })
+    var members = visible.filter(function(item) {
+      if (section === "center") {
+        return item.section === "center" || item.section === "centerBegin" || item.section === "centerEnd"
+      }
+      return String(item.section) === section
+    }).map(function(item) { return islandMember(item, section) })
     var rect = boundsFor(members, section, padding)
     if (rect) result.push(rect)
   }
